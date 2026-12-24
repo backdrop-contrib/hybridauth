@@ -153,7 +153,7 @@ function hybridauth_schema() {
  * Implements hook_update_last_removed().
  */
 function hybridauth_update_last_removed() {
-  return 7007;
+  return 7006;
 }
 
 /**

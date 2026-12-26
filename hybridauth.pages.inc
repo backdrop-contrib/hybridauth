@@ -842,7 +842,8 @@ function _hybridauth_window_process_auth($data) {
 }
 
 /**
- *
+ * Checks if additional information is required for the user registration based
+ * on the provided data.
  */
 function _hybridauth_check_additional_info($data) {
   $config = config('hybridauth.settings');
@@ -876,7 +877,8 @@ function _hybridauth_check_additional_info($data) {
 }
 
 /**
- *
+ * Renders the additional information form for the user registration in the
+ * appropriate window type (current or popup).
  */
 function _hybridauth_window_render_form($form, $provider_id) {
   $window_type = config_get('hybridauth.settings', 'hybridauth_provider_' . $provider_id . '_window_type');
@@ -894,8 +896,7 @@ function _hybridauth_window_render_form($form, $provider_id) {
 }
 
 /**
- * @todo Please document this function.
- * @see http://drupal.org/node/1354
+ * Builds the additional information form for the user registration.
  */
 function hybridauth_additional_info_form($form, &$form_state, $data) {
   $config = config('hybridauth.settings');
@@ -903,6 +904,10 @@ function hybridauth_additional_info_form($form, &$form_state, $data) {
     '#type' => 'value',
     '#value' => $data,
   );
+  // The form is first shown on the endpoint callback URL, which only accepts
+  // provider responses. Submit it to the provider window path instead, where
+  // the already connected provider continues the registration.
+  $form['#action'] = url('hybridauth/window/' . $data['provider']);
   $form['fset'] = array(
     '#type' => 'fieldset',
     '#title' => t('Required information'),
@@ -971,8 +976,7 @@ function hybridauth_additional_info_form($form, &$form_state, $data) {
 }
 
 /**
- * @todo Please document this function.
- * @see http://drupal.org/node/1354
+ * Validates the additional information form for the user registration.
  */
 function hybridauth_additional_info_form_validate($form, &$form_state) {
   // Validate username.
@@ -999,8 +1003,8 @@ function hybridauth_additional_info_form_validate($form, &$form_state) {
 }
 
 /**
- * @todo Please document this function.
- * @see http://drupal.org/node/1354
+ * Submits the additional information form for the user registration.
+ * Processes and stores the provided data.
  */
 function hybridauth_additional_info_form_submit($form, &$form_state) {
   $data = $form_state['values']['data'];
@@ -1149,7 +1153,7 @@ function hybridauth_user_identity($account) {
     foreach ($data_array as $data) {
       $build['vtabs']['fset_' . $data['provider'] . '_' . $data['identifier']] = array(
         '#type' => 'fieldset',
-        '#title' => $providers[$data['provider']],
+        '#title' => $providers[$data['provider']]['name'],
       );
 
       $rows = array();
@@ -1282,8 +1286,7 @@ function hybridauth_user_identity_delete($form, &$form_state, $account, $id) {
 }
 
 /**
- * @todo Please document this function.
- * @see http://drupal.org/node/1354
+ * Validates the identity deletion form for the user.
  */
 function hybridauth_user_identity_delete_validate($form, &$form_state) {
   if (!empty($form['identity_choice']) && empty($form_state['values']['identity_choice'])) {
@@ -1292,8 +1295,8 @@ function hybridauth_user_identity_delete_validate($form, &$form_state) {
 }
 
 /**
- * @todo Please document this function.
- * @see http://drupal.org/node/1354
+ * Submits the identity deletion form for the user.
+ * Processes the replacement identity and deletes the selected identity.
  */
 function hybridauth_user_identity_delete_submit($form, &$form_state) {
   $account = entity_create('user', $form['#user']);
